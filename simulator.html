@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>A4 紙的白銀比例 √2 與黃金矩形 φ 3D 摺紙互動學習器</title>
+  <title>A4 紙的白銀比例 √2 與黃金矩形 φ 3D 摺紙互動學習器</title><link rel="manifest" href="../manifest.webmanifest"><link rel="apple-touch-icon" href="../fold-180.png"><meta name="theme-color" content="#123e61"><script defer src="../app.js"></script>
   <style>
     :root[data-theme="light"] {
       --bg: #f1f5f9; --card: #ffffff; --content: #f8fafc; --border: #e2e8f0;
@@ -145,7 +145,25 @@
     .nav-btn.next { background: var(--primary); color: #fff; border-color: var(--primary); }
     .nav-btn:disabled { opacity: 0.42; cursor: not-allowed; }
   </style>
-</head>
+<style>
+@media screen and (max-width: 850px) {
+ body {overflow-wrap:anywhere}
+ button, a.tbtn, .nav-btn, .ctrl-btn, .float-btn, .abtn, .tbtn,select {min-height:44px;touch-action:manipulation;white-space:normal;max-width:100%;box-sizing:border-box}
+ input[type=range]{min-height:36px;min-width:0;max-width:100%}
+ input[type=text],input[type=number],select{font-size:16px;min-width:0;max-width:100%}
+ .main-grid,.canvas-card,.card,.controls,.panel,.nav-btn,.float-btn{min-width:0}
+ .formula,.math-block,.equation,pre{max-width:100%;overflow-x:auto}
+ .toolbar{position:static;padding:10px;gap:8px}
+ .toolbar .tgroup{min-width:0;max-width:100%;flex-wrap:wrap;justify-content:center}
+ .toolbar .tselect{min-width:0;max-width:100%;font-size:16px}
+ .pages-wrap{align-items:flex-start;padding:10px 0 28px;overflow-x:auto}
+ .pages-wrap .sheet{flex:none;align-self:flex-start;margin-inline:auto;zoom:var(--paper-scale,1);overflow-wrap:normal}
+ .paper-tools{display:flex;justify-content:center;gap:8px;position:sticky;top:0;z-index:55;background:#eef2f7;padding:6px}
+ .paper-tools button{background:white;border:1px solid #94a3b8;border-radius:10px;color:#1e293b;font-weight:bold;padding:6px 16px}
+ .paper-tools [aria-pressed=true]{color:white;background:#1d4ed8}
+}
+@media print, screen and (min-width:851px){.paper-tools{display:none}}
+</style></head>
 <body>
   <div class="app">
     <header class="card header">
@@ -168,7 +186,7 @@
         <button id="btnTheme" class="tool-btn">🌙 暗色投影</button>
         <a class="tool-btn" href="./worksheet.html">🖨️ 學習單</a>
         <a class="tool-btn" href="./index.html">🏠 首頁</a>
-      <a class="tool-btn" href="https://yushufen-math.github.io/" onclick="if(location.protocol==='file:'){location.href='../數學摺紙教學總目錄/index.html';return false;}">📚 總目錄</a>
+      <a class="tool-btn" href="../index.html">📚 總目錄</a>
       </div>
     </header>
 
@@ -216,6 +234,7 @@
     </main>
   </div>
 
+  <script src="../paper.js"></script>
   <script>
     (function () {
       const SQRT2 = Math.SQRT2;
@@ -270,7 +289,7 @@
           A[2] + v[2]*c + uCrossV[2]*s + U[2]*uDotV*(1-c)
         ];
       }
-      function easeInOut(t) { t = Math.max(0, Math.min(1, t)); return t < 0.5 ? 2*t*t : 1 - Math.pow(-2*t+2, 2)/2; }
+      function easeInOut(t) { t = Math.max(0, Math.min(1, t)); return t*t*(3-2*t); }
       function shadeHex(color, factor) {
         let r = 128, g = 128, b = 128;
         if (color.startsWith('#')) {
@@ -411,7 +430,7 @@
           let zSum = 0; for (const cp of camPts) zSum += cp[2];
           const baseColor = opts.doubleSided ? (facingFront ? (opts.frontColor || '#fffdf7') : (opts.backColor || '#0284c7')) : (opts.color || opts.frontColor || '#0284c7');
           this.items.push({
-            kind: 'poly', z: zSum / camPts.length + (opts.zBias || 0), proj,
+            kind: 'poly', back: !facingFront, base: opts.doubleSided && !opts.zBias && pts.every(p => Math.abs(p[2]) < 1e-6),  z: zSum / camPts.length + (opts.zBias || 0), proj,
             fill: opts.noShade ? baseColor : shadeHex(baseColor, shade),
             alpha: opts.alpha !== undefined ? opts.alpha : 1,
             stroke: opts.stroke !== undefined ? opts.stroke : 'rgba(15,23,42,0.62)',
@@ -437,7 +456,7 @@
               ctx.save(); ctx.globalAlpha = it.alpha; ctx.beginPath();
               ctx.moveTo(it.proj[0].x, it.proj[0].y);
               for (let i = 1; i < it.proj.length; i++) ctx.lineTo(it.proj[i].x, it.proj[i].y);
-              ctx.closePath(); ctx.fillStyle = it.fill; ctx.fill();
+              ctx.closePath(); ctx.fillStyle = it.fill; paintPaper(ctx,it.proj,null,paperView.opacity(it.back,it.base));
               if (it.stroke && it.lineWidth > 0) { ctx.strokeStyle = it.stroke; ctx.lineWidth = it.lineWidth; ctx.lineJoin = 'round'; ctx.stroke(); }
               ctx.restore();
             } else if (it.kind === 'line') {
